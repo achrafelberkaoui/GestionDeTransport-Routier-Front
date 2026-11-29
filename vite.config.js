@@ -12,4 +12,16 @@ export default defineConfig({
       },
     },
   },
+  test: {
+    globals: true,
+    environment: "jsdom",
+    environmentOptions: {
+      jsdom: {
+        url: "http://localhost:5173",
+      },
+    },
+    setupFiles: "./src/test/setup.js",
+    css: true,
+    clearMocks: true,
+  },
 });

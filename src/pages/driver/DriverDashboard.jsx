@@ -4,6 +4,8 @@ import DashboardLayout from "../../components/layout/DashboardLayout";
 import { useLocation, useNavigate } from "react-router-dom";
 import NotFound from "../errors/NotFound";
 import useAuth from "../../hooks/useAuth";
+import TerminerTrajetForm from "../admin/components/TerminerTrajetForm";
+import Modal from "../../components/common/Modal";
 
 function DriverDashboard() {
   const { user, logout } = useAuth();
@@ -11,8 +13,8 @@ function DriverDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [activeSection, setActiveSection] = useState("overview");
+  const [selectedTrajet, setSelectedTrajet] = useState(null);
 
-  useEffect(() => {
     const fetchTrajets = async () => {
       try {
         const data = await apiRequest("/trajets/mes-trajets");
@@ -23,9 +25,42 @@ function DriverDashboard() {
         setLoading(false);
       }
     };
+    useEffect(() => {
+      fetchTrajets();
+      }, []);
 
-    fetchTrajets();
-  }, []);
+
+  const [formError, setFormError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  const handleTerminerTrajet = async (formData) => {
+    setFormError("");
+    setSuccess("");
+
+    try {
+      await apiRequest(`/trajets/${selectedTrajet}/terminer`, {
+        method: "PUT",
+        body: {
+          kilometrageArrivee: Number(formData.kilometrageArrivee),
+          carburantConsomme: Number(formData.carburantConsomme),
+        },
+      });
+
+      await fetchTrajets();
+
+      setSelectedTrajet(null);
+      setSuccess("Trajet terminé avec succès !");
+
+      return true;
+    } catch (error) {
+      setFormError(error.message);
+      return false;
+    }
+  };
+  const closeFinishModal = () => {
+    setSelectedTrajet(null);
+    setFormError("");
+  };
   const location = useLocation();
   const navigate = useNavigate();
   const navigation = [
@@ -91,6 +126,11 @@ function DriverDashboard() {
                 depuis votre espace personnel.
               </p>
             </div>
+
+            {success && <p className="success-message">{success}</p>}
+            {formError && !selectedTrajet && (
+              <p className="form-error">{formError}</p>
+            )}
 
             <div className="welcome-decoration">F</div>
           </section>
@@ -189,6 +229,7 @@ function DriverDashboard() {
                     <th>Camion</th>
                     <th>Remorque</th>
                     <th>Statut</th>
+                    <th>Actions</th>
                   </tr>
                 </thead>
 
@@ -207,6 +248,20 @@ function DriverDashboard() {
                           {statusLabels[trajet.statut] || trajet.statut}
                         </span>
                       </td>
+                      <td>
+                        <div className="table-actions">
+                          {trajet.statut === "en_cours" && (
+                            <>
+                              <button
+                                className="action-edit"
+                                onClick={() => setSelectedTrajet(trajet._id)}
+                              >
+                                Terminer
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </td>
                     </tr>
                   ))}
 
@@ -220,6 +275,15 @@ function DriverDashboard() {
                 </tbody>
               </table>
             </div>
+          )}
+          {selectedTrajet && (
+            <Modal title="Terminer le trajet" onClose={closeFinishModal}>
+              <TerminerTrajetForm
+                onSubmit={handleTerminerTrajet}
+                onCancel={closeFinishModal}
+                error={formError}
+              />
+            </Modal>
           )}
         </section>
       )}

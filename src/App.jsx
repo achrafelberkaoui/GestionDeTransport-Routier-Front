@@ -14,7 +14,7 @@ import NotFound from "./pages/errors/NotFound";
 import useAuth from "./hooks/useAuth";
 
 function App() {
-  const { user, loading, logout } = useAuth();
+  const { user, loading } = useAuth();
   if (loading) {
     return <p>Vérification de votre session...</p>;
   }
@@ -72,18 +72,25 @@ function LoginRoute({ user }) {
   const location = useLocation();
   const { login } = useAuth();
 
+  const getDashboardPath = (role) => {
+    if (role === "admin") return "/admin";
+    if (role === "driver") return "/driver";
+    return "/403";
+  };
+
   if (user) {
-    return (
-      <Navigate to={user.role === "admin" ? "/admin" : "/driver"} replace />
-    );
+    return <Navigate to={getDashboardPath(user.role)} replace />;
   }
 
   const handleLoginSuccess = async (credentials) => {
-    const result = await login(credentials)
+    const result = await login(credentials);
+    const dashboardPath = getDashboardPath(result.user?.role);
     const requestedPath = location.state?.from?.pathname;
-
+    const isAllowedPath =
+      (result.user?.role === "admin" && requestedPath?.startsWith("/admin")) ||
+      (result.user?.role === "driver" && requestedPath?.startsWith("/driver"));
     navigate(
-      requestedPath || (result.user.role === "admin" ? "/admin" : "/driver"),
+     isAllowedPath ? requestedPath : dashboardPath,
       { replace: true },
     );
   };

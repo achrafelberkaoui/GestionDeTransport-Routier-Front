@@ -1,15 +1,15 @@
 const API_BASE_URL = "/api/v1";
 
-export const apiRequest = async (
-  endpoint,
-  { method = "GET", body } = {},
-) => {
+export const apiRequest = async (endpoint, { method = "GET", body } = {}) => {
   const headers = {};
   if (body !== undefined) {
     headers["Content-Type"] = "application/json";
   }
-
-  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+  const url = new URL(
+    `${API_BASE_URL}${endpoint}`, 
+    window.location.origin
+  )
+  const response = await fetch(url, {
     method,
     headers,
     credentials: "include",
@@ -19,7 +19,13 @@ export const apiRequest = async (
   const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    throw new Error(data.message || `Erreur HTTP : ${response.status}`);
+    const error = new Error(data.message || `Erreur HTTP : ${response.status}`);
+
+    error.retryAfter = Number(
+      data.retryAfter || response.headers.get("Retry-After") || 0,
+    );
+
+    throw error;
   }
 
   return data;

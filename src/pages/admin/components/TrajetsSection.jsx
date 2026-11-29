@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { apiRequest } from "../../../services/api";
 import TrajetForm from "./TrajetForm";
@@ -35,9 +34,7 @@ function TrajetsSection() {
       setTrajets(trajetsResult.trajets);
 
       setCamions(
-        camionsResult.camion.filter(
-          (camion) => camion.statut === "disponible",
-        ),
+        camionsResult.camion.filter((camion) => camion.statut === "disponible"),
       );
 
       setRemorques(
@@ -159,10 +156,7 @@ function TrajetsSection() {
           <p>Planifiez et suivez les missions de votre flotte.</p>
         </div>
 
-        <button
-          className="btn btn-primary"
-          onClick={openCreateModal}
-        >
+        <button className="btn btn-primary" onClick={openCreateModal}>
           + Ajouter un trajet
         </button>
       </div>
@@ -204,10 +198,7 @@ function TrajetsSection() {
       />
 
       {showCreateModal && (
-        <Modal
-          title="Créer un trajet"
-          onClose={closeCreateModal}
-        >
+        <Modal title="Créer un trajet" onClose={closeCreateModal}>
           <TrajetForm
             camions={camions}
             remorques={remorques}
@@ -220,10 +211,7 @@ function TrajetsSection() {
       )}
 
       {selectedTrajet && (
-        <Modal
-          title="Terminer le trajet"
-          onClose={closeFinishModal}
-        >
+        <Modal title="Terminer le trajet" onClose={closeFinishModal}>
           <TerminerTrajetForm
             onSubmit={handleTerminerTrajet}
             onCancel={closeFinishModal}

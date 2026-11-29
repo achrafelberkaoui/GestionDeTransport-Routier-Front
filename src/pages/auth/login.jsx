@@ -1,23 +1,39 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 function Login({ onLoginSuccess }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-
+  const [retryAfter, setRetryAfter] = useState(0);
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (retryAfter > 0) return;
     setError("");
     setLoading(true);
-
     try {
       await onLoginSuccess({ email, password });
     } catch (error) {
       setError(error.message);
+
+      if (error.retryAfter > 0) {
+        setRetryAfter(error.retryAfter);
+      }
     } finally {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (retryAfter <= 0) return;
+
+    const timer = setInterval(() => {
+      setRetryAfter((previous) => Math.max(0, previous - 1));
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [retryAfter > 0]);
+  const minutes = Math.floor(retryAfter / 60);
+  const seconds = retryAfter % 60;
 
   return (
     <main className="login-page">
@@ -79,8 +95,18 @@ function Login({ onLoginSuccess }) {
           </div>
 
           <form onSubmit={handleSubmit} className="login-form">
-            {error && <div className="login-error">{error}</div>}
+            {error && (
+              <div className="login-error">
+                {retryAfter === 0 && error}
 
+                {retryAfter > 0 && (
+                  <p>
+                    Réessayez dans {minutes} min{" "}
+                    {String(seconds).padStart(2, "0")} s.
+                  </p>
+                )}
+              </div>
+            )}
             <div className="form-group">
               <label htmlFor="email">Adresse email</label>
               <input
@@ -107,9 +133,18 @@ function Login({ onLoginSuccess }) {
               />
             </div>
 
-            <button type="submit" disabled={loading} className="login-button">
-              {loading ? "Connexion en cours..." : "Se connecter"}
-              {!loading && <span>→</span>}
+            <button
+              type="submit"
+              disabled={loading || retryAfter > 0}
+              className="login-button"
+            >
+              {retryAfter > 0
+                ? `Réessayez dans ${minutes}:${String(seconds).padStart(2, "0")}`
+                : loading
+                  ? "Connexion en cours..."
+                  : "Se connecter"}
+
+              {!loading && retryAfter === 0 && <span>→</span>}
             </button>
           </form>
 
