@@ -12,7 +12,6 @@ import Forbidden from "./pages/errors/Forbidden";
 import ProtectedRoutes from "./components/Routes/ProtectedRoutes";
 import NotFound from "./pages/errors/NotFound";
 import useAuth from "./hooks/useAuth";
-
 function App() {
   const { user, loading } = useAuth();
   if (loading) {
@@ -23,7 +22,6 @@ function App() {
       <Route path="/login" element={<LoginRoute user={user} />} />
 
       <Route path="/403" element={<Forbidden />} />
-
       <Route element={<ProtectedRoutes user={user} />}>
         <Route
           path="/admin/*"
@@ -89,10 +87,7 @@ function LoginRoute({ user }) {
     const isAllowedPath =
       (result.user?.role === "admin" && requestedPath?.startsWith("/admin")) ||
       (result.user?.role === "driver" && requestedPath?.startsWith("/driver"));
-    navigate(
-     isAllowedPath ? requestedPath : dashboardPath,
-      { replace: true },
-    );
+    navigate(isAllowedPath ? requestedPath : dashboardPath, { replace: true });
   };
 
   return <Login onLoginSuccess={handleLoginSuccess} />;

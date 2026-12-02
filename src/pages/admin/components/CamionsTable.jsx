@@ -1,4 +1,4 @@
-function CamionsTable({ camions, loading, error, onEdit, onDelete }) {
+function CamionsTable({ camions, loading, error, success, onEdit, onDelete }) {
   if (loading) {
     return <p>Chargement des camions...</p>;
   }

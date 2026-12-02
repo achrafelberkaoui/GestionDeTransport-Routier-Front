@@ -1,13 +1,16 @@
-
+import { useSelector, useDispatch } from "react-redux";
 import { useEffect, useState } from "react";
 import { apiRequest } from "../../../services/api";
 
 import CamionForm from "./CamionForm";
 import CamionsTable from "./CamionsTable";
 import Modal from "../../../components/common/Modal";
+import { setCamions, supprimerCamion,  } from "../../../features/camions/camionSlice";
 
 function CamionsSection() {
-  const [camions, setCamions] = useState([]);
+  // const [camions, setCamions] = useState([]);
+  const camions = useSelector((state)=> state.camions); // []
+  const dispatch = useDispatch();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [formError, setFormError] = useState("");
@@ -29,7 +32,7 @@ function CamionsSection() {
     try {
       setError("");
       const result = await apiRequest("/camions");
-      setCamions(result.camion);
+      dispatch(setCamions(result.camion));
     } catch (error) {
       setError(error.message);
     } finally {
@@ -136,9 +139,9 @@ function CamionsSection() {
         method: "DELETE",
       });
 
-      setCamions((previousCamions) =>
-        previousCamions.filter((item) => item._id !== camion._id)
-      );
+      dispatch(supprimerCamion(camion._id))
+      await fetchCamions();
+      setSuccess("Camion Supprimer avec succès !");
     } catch (error) {
       setError(error.message);
     }
@@ -164,6 +167,7 @@ function CamionsSection() {
         camions={camions}
         loading={loading}
         error={error}
+        success={success}
         onEdit={handleEdit}
         onDelete={handleDelete}
       />
