@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { apiRequest } from "../../services/api";
-
+import PneusSection from "./components/pneus/PneusSection";
+import MaintenanceSection from "./components/maintenance/MaintenanceSection";
 import CamionsSection from "./components/CamionsSection";
 import UserForm from "./components/UserForm";
 import UsersTable from "./components/UsersTable";
@@ -188,6 +189,18 @@ function AdminDashboard() {
       icon: "⇄",
       path: "/admin/trajets",
     },
+    {
+      id: "tires",
+      label: "Pneus",
+      icon: "◉",
+      path: "/admin/pneus",
+    },
+    {
+      id: "maintenance",
+      label: "Maintenance",
+      icon: "⚙",
+      path: "/admin/maintenance",
+    },
   ];
   const routes = {
     "/admin": "overview",
@@ -195,6 +208,8 @@ function AdminDashboard() {
     "/admin/camions": "trucks",
     "/admin/trajets": "trips",
     "/admin/remorques": "trailers",
+    "/admin/pneus": "tires",
+    "/admin/maintenance": "maintenance",
   };
   useEffect(() => {
     setActiveSection(routes[location.pathname] || "overview");
@@ -205,6 +220,8 @@ function AdminDashboard() {
     trucks: "Gestion des camions",
     trailers: "Gestion des remorques",
     trips: "Gestion des trajets",
+    tires: "Gestion des pneus",
+    maintenance: "Règles et alertes de maintenance",
   };
 
   if (!routes[location.pathname]) {
@@ -381,6 +398,17 @@ function AdminDashboard() {
       {activeSection === "trips" && (
         <section className="dashboard-panel management-panel">
           <TrajetsSection />
+        </section>
+      )}
+      {activeSection === "tires" && (
+        <section className="dashboard-panel management-panel">
+          <PneusSection />
+        </section>
+      )}
+
+      {activeSection === "maintenance" && (
+        <section className="dashboard-panel management-panel">
+          <MaintenanceSection />
         </section>
       )}
     </DashboardLayout>

@@ -13,7 +13,7 @@ const camionSlice = createSlice({
       state.push(action.payload);
     },
     supprimerCamion: (state, action) => {
-      return state.filter((camion) => camion.id !== action.payload);
+      return state.filter((camion) => camion._id !== action.payload);
     },
   },
 });
